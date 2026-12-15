@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>한 줄 방명록 연습</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+        .input-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; font-size: 16px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 12px; border-bottom: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <h2>📝 한 줄 방명록</h2>
+
+    <!-- 글 입력 영역 -->
+    <div class="input-box">
+        <input type="text" id="messageInput" placeholder="방명록을 남겨주세요">
+        <button onclick="addMessage()">등록</button>
+    </div>
+
+    <!-- 글 목록이 표시될 영역 -->
+    <ul id="messageList"></ul>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/api/messages";
+
+        // 1. 페이지가 열릴 때 백엔드에서 목록 불러오기 (GET)
+        async function loadMessages() {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+
+            const list = document.getElementById("messageList");
+            list.innerHTML = ""; // 기존 화면 비우기
+
+            data.messages.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = `#${item.id} : ${item.content}`;
+                list.appendChild(li);
+            });
+        }
+
+        // 2. 등록 버튼을 눌렀을 때 백엔드로 새 글 보내기 (POST)
+        async function addMessage() {
+            const input = document.getElementById("messageInput");
+            const content = input.value.trim();
+            if (!content) return alert("내용을 입력해주세요!");
+
+            await fetch(`${API_URL}?content=${encodeURIComponent(content)}`, {
+                method: "POST"
+            });
+
+            input.value = ""; // 입력창 비우기
+            loadMessages();   // 목록 새로고침
+        }
+
+        // 화면 처음 열릴 때 자동 실행
+        loadMessages();
+    </script>
+
+</body>
+</html>
